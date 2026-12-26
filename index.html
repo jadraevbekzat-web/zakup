@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f6f3">
+  <title>Закуп на Оптовке</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #20291f;
+      background: #f4f6f3;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app-header {
+      position: sticky;
+      z-index: 5;
+      top: 0;
+      border-bottom: 1px solid #e5e9e2;
+      background: rgb(244 246 243 / 96%);
+      backdrop-filter: blur(12px);
+    }
+
+    .header-content,
+    main {
+      width: min(100%, 760px);
+      margin: 0 auto;
+    }
+
+    .header-content {
+      padding: 16px 20px 14px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(21px, 5vw, 28px);
+      letter-spacing: -0.04em;
+    }
+
+    .new-list-button {
+      min-height: 44px;
+      padding: 0 13px;
+      border: 1px solid #d9dfd5;
+      border-radius: 12px;
+      background: #fff;
+      color: #44503f;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .new-list-button:hover {
+      background: #f7f8f6;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .summary-card {
+      min-width: 0;
+      padding: 12px 14px;
+      border: 1px solid #e5e9e2;
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .summary-label {
+      display: block;
+      margin-bottom: 5px;
+      color: #697566;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .summary-value {
+      overflow-wrap: anywhere;
+      font-size: clamp(19px, 5vw, 24px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    #total-spent {
+      color: #276b43;
+    }
+
+    #progress {
+      color: #a45a23;
+    }
+
+    main {
+      padding: 22px 20px 40px;
+    }
+
+    .panel {
+      padding: 20px;
+      border: 1px solid #e5e9e2;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 8px 28px rgb(31 48 31 / 4%);
+    }
+
+    .panel + .panel {
+      margin-top: 16px;
+    }
+
+    .panel-heading {
+      margin: 0 0 16px;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+    }
+
+    .add-form input,
+    .item-field input,
+    .item-field select {
+      width: 100%;
+      min-width: 0;
+      height: 50px;
+      padding: 0 13px;
+      border: 1px solid #dce2d8;
+      border-radius: 12px;
+      outline: none;
+      background: #fff;
+      color: #20291f;
+    }
+
+    .add-form input:focus,
+    .item-field input:focus,
+    .item-field select:focus {
+      border-color: #41855a;
+      box-shadow: 0 0 0 3px rgb(65 133 90 / 13%);
+    }
+
+    .add-button {
+      min-height: 50px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 12px;
+      background: #287447;
+      color: #fff;
+      font-weight: 750;
+    }
+
+    .add-button:hover {
+      background: #205e39;
+    }
+
+    .items {
+      display: grid;
+      gap: 12px;
+    }
+
+    .item-card {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #e7ebe4;
+      border-radius: 15px;
+      background: #fff;
+    }
+
+    .item-card.purchased {
+      background: #f8faf7;
+    }
+
+    .item-top {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) 44px;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      margin-bottom: 12px;
+    }
+
+    .purchase-checkbox {
+      width: 27px;
+      height: 27px;
+      margin: 0;
+      accent-color: #287447;
+      cursor: pointer;
+    }
+
+    .item-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .purchased .item-name {
+      color: #818a7d;
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+    }
+
+    .delete-button {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 12px;
+      background: #f6f7f5;
+      color: #7a8377;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .delete-button:hover {
+      background: #fff0ed;
+      color: #b44b37;
+    }
+
+    .item-fields {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+      padding-left: 40px;
+    }
+
+    .item-field label {
+      display: block;
+      margin-bottom: 5px;
+      color: #697566;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .item-field input,
+    .item-field select {
+      height: 46px;
+      padding: 0 10px;
+    }
+
+    .item-field.cost-field {
+      grid-column: 1 / -1;
+    }
+
+    .empty-state {
+      padding: 26px 12px;
+      color: #737e70;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 420px) {
+      .header-content {
+        padding: 12px 12px 10px;
+      }
+
+      .title-row {
+        margin-bottom: 10px;
+      }
+
+      .new-list-button {
+        min-height: 42px;
+        padding: 0 10px;
+        font-size: 13px;
+      }
+
+      .summary {
+        gap: 8px;
+      }
+
+      .summary-card {
+        padding: 10px;
+      }
+
+      main {
+        padding: 16px 12px 28px;
+      }
+
+      .panel {
+        padding: 16px 12px;
+      }
+
+      .add-form {
+        grid-template-columns: 1fr;
+      }
+
+      .add-button {
+        width: 100%;
+      }
+
+      .item-card {
+        padding: 12px 10px;
+      }
+
+      .item-fields {
+        padding-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-content">
+      <div class="title-row">
+        <h1>Закуп на Оптовке</h1>
+        <button class="new-list-button" id="new-list-button" type="button">Новый закуп</button>
+      </div>
+      <section class="summary" aria-label="Сводка закупа">
+        <article class="summary-card">
+          <span class="summary-label">Всего потрачено</span>
+          <div class="summary-value" id="total-spent">0 ₸</div>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Куплено</span>
+          <div class="summary-value" id="progress">0%</div>
+        </article>
+      </section>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="add-heading">
+      <h2 class="panel-heading" id="add-heading">Что купить?</h2>
+      <form class="add-form" id="add-form">
+        <input id="product-name" name="name" type="text" maxlength="100" placeholder="Например, помидоры" aria-label="Название продукта" required>
+        <button class="add-button" type="submit">Добавить продукт</button>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="list-heading">
+      <h2 class="panel-heading" id="list-heading">Список продуктов</h2>
+      <div class="items" id="items" aria-live="polite"></div>
+      <div class="empty-state" id="empty-state">Список пуст. Добавьте продукты, которые нужно купить.</div>
+    </section>
+  </main>
+
+  <script>
+    const storageKey = "wholesale-shopping-list";
+    const form = document.querySelector("#add-form");
+    const productNameInput = document.querySelector("#product-name");
+    const itemsContainer = document.querySelector("#items");
+    const emptyState = document.querySelector("#empty-state");
+    const spentOutput = document.querySelector("#total-spent");
+    const progressOutput = document.querySelector("#progress");
+    const currencyFormat = new Intl.NumberFormat("ru-RU", {
+      style: "currency",
+      currency: "KZT",
+      currencyDisplay: "narrowSymbol",
+      maximumFractionDigits: 2
+    });
+
+    function loadItems() {
+      const savedItems = localStorage.getItem(storageKey);
+      if (savedItems === null) {
+        return [];
+      }
+
+      try {
+        const parsedItems = JSON.parse(savedItems);
+        if (!Array.isArray(parsedItems)) {
+          console.error("Сохранённый список закупа имеет неверный формат.");
+          return [];
+        }
+
+        return parsedItems
+          .filter((item) =>
+            item !== null &&
+            typeof item === "object" &&
+            Number.isSafeInteger(item.id) &&
+            typeof item.name === "string" &&
+            (item.quantity === "" || (typeof item.quantity === "string" && Number.isFinite(Number(item.quantity)) && Number(item.quantity) >= 0)) &&
+            (item.unit === "кг" || item.unit === "шт") &&
+            (item.cost === "" || (typeof item.cost === "string" && Number.isFinite(Number(item.cost)) && Number(item.cost) >= 0)) &&
+            typeof item.purchased === "boolean"
+          );
+      } catch (error) {
+        console.error("Не удалось прочитать сохранённый список закупа.", error);
+        return [];
+      }
+    }
+
+    let items = loadItems();
+    let nextItemId = items.reduce((nextId, item) => Math.max(nextId, item.id + 1), 1);
+
+    function saveItems() {
+      localStorage.setItem(storageKey, JSON.stringify(items));
+    }
+
+    function updateSummary() {
+      const total = items.reduce((sum, item) => sum + (Number(item.cost) || 0), 0);
+      const boughtCount = items.filter((item) => item.purchased).length;
+      const percentage = items.length === 0 ? 0 : Math.round((boughtCount / items.length) * 100);
+
+      spentOutput.textContent = currencyFormat.format(total);
+      progressOutput.textContent = `${percentage}%`;
+      progressOutput.setAttribute("aria-label", `Куплено ${boughtCount} из ${items.length} продуктов`);
+    }
+
+    function createField(labelText, fieldName, item, inputType, options) {
+      const wrapper = document.createElement("div");
+      wrapper.className = `item-field${fieldName === "cost" ? " cost-field" : ""}`;
+
+      const label = document.createElement("label");
+      label.textContent = labelText;
+
+      let control;
+      if (fieldName === "unit") {
+        control = document.createElement("select");
+        for (const unit of ["кг", "шт"]) {
+          const option = document.createElement("option");
+          option.value = unit;
+          option.textContent = unit;
+          control.append(option);
+        }
+        control.value = item.unit;
+      } else {
+        control = document.createElement("input");
+        control.type = inputType;
+        if (options.min !== undefined) {
+          control.min = options.min;
+        }
+        if (options.step !== undefined) {
+          control.step = options.step;
+        }
+        control.placeholder = options.placeholder;
+        control.value = item[fieldName];
+        control.inputMode = "decimal";
+      }
+
+      control.dataset.itemId = String(item.id);
+      control.dataset.field = fieldName;
+      label.htmlFor = `item-${item.id}-${fieldName}`;
+      control.id = label.htmlFor;
+      wrapper.append(label, control);
+      return wrapper;
+    }
+
+    function renderItems() {
+      itemsContainer.replaceChildren();
+      emptyState.hidden = items.length > 0;
+
+      for (const item of items) {
+        const card = document.createElement("article");
+        card.className = `item-card${item.purchased ? " purchased" : ""}`;
+        card.dataset.itemId = String(item.id);
+
+        const top = document.createElement("div");
+        top.className = "item-top";
+
+        const checkbox = document.createElement("input");
+        checkbox.className = "purchase-checkbox";
+        checkbox.type = "checkbox";
+        checkbox.checked = item.purchased;
+        checkbox.dataset.itemId = String(item.id);
+        checkbox.setAttribute("aria-label", `Отметить «${item.name}» как купленный`);
+
+        const name = document.createElement("div");
+        name.className = "item-name";
+        name.textContent = item.name;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.type = "button";
+        deleteButton.textContent = "×";
+        deleteButton.dataset.deleteId = String(item.id);
+        deleteButton.setAttribute("aria-label", `Удалить «${item.name}»`);
+
+        top.append(checkbox, name, deleteButton);
+
+        const fields = document.createElement("div");
+        fields.className = "item-fields";
+        fields.append(
+          createField("Количество", "quantity", item, "number", { min: "0", step: "any", placeholder: "1" }),
+          createField("Единица", "unit", item, "select", {}),
+          createField("Всего, ₸", "cost", item, "number", { min: "0", step: "any", placeholder: "0" })
+        );
+
+        card.append(top, fields);
+        itemsContainer.append(card);
+      }
+
+      updateSummary();
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = productNameInput.value.trim();
+      if (!name) {
+        productNameInput.setCustomValidity("Введите название продукта.");
+        productNameInput.reportValidity();
+        return;
+      }
+      productNameInput.setCustomValidity("");
+
+      items.push({
+        id: nextItemId++,
+        name,
+        quantity: "1",
+        unit: "шт",
+        cost: "",
+        purchased: false
+      });
+      saveItems();
+      renderItems();
+      form.reset();
+      productNameInput.focus();
+    });
+
+    productNameInput.addEventListener("input", () => productNameInput.setCustomValidity(""));
+
+    itemsContainer.addEventListener("input", (event) => {
+      const control = event.target;
+      if (!control.dataset.field || control.dataset.field === "unit") {
+        return;
+      }
+
+      const item = items.find((entry) => entry.id === Number(control.dataset.itemId));
+      if (item) {
+        item[control.dataset.field] = control.value;
+        saveItems();
+        updateSummary();
+      }
+    });
+
+    itemsContainer.addEventListener("change", (event) => {
+      const control = event.target;
+      const item = items.find((entry) => entry.id === Number(control.dataset.itemId));
+      if (!item) {
+        return;
+      }
+
+      if (control.type === "checkbox") {
+        item.purchased = control.checked;
+        control.closest(".item-card").classList.toggle("purchased", item.purchased);
+      } else if (control.dataset.field === "unit") {
+        item.unit = control.value;
+      } else {
+        return;
+      }
+
+      saveItems();
+      updateSummary();
+    });
+
+    itemsContainer.addEventListener("click", (event) => {
+      const deleteButton = event.target.closest("[data-delete-id]");
+      if (!deleteButton) {
+        return;
+      }
+
+      const itemId = Number(deleteButton.dataset.deleteId);
+      items = items.filter((item) => item.id !== itemId);
+      saveItems();
+      renderItems();
+    });
+
+    document.querySelector("#new-list-button").addEventListener("click", () => {
+      if (items.length === 0 || !window.confirm("Очистить список и начать новый закуп?")) {
+        return;
+      }
+
+      items = [];
+      nextItemId = 1;
+      saveItems();
+      renderItems();
+    });
+
+    renderItems();
+  </script>
+</body>
+</html>

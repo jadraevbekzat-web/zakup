@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f4f6f3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Закуп">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <title>Закуп на Оптовке</title>
   <style>
     :root {
@@ -601,6 +606,25 @@
     });
 
     renderItems();
+
+    if ("serviceWorker" in navigator) {
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let isReloading = false;
+
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (hadController && !isReloading) {
+          isReloading = true;
+          window.location.reload();
+        }
+      });
+
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("./sw.js", { updateViaCache: "none" })
+          .then((registration) => registration.update())
+          .catch((error) => console.error("Не удалось обновить офлайн-версию приложения.", error));
+      });
+    }
   </script>
 </body>
 </html>
